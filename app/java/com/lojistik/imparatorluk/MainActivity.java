@@ -1,6 +1,7 @@
 package com.lojistik.imparatorluk;
 
 import android.app.Activity;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.Window;
@@ -23,10 +24,15 @@ public class MainActivity extends Activity {
         s.setDatabaseEnabled(true);
         s.setAllowFileAccess(true);
         web.setWebViewClient(new WebViewClient());
+        web.addJavascriptInterface(new Bridge(this), "Android");
         web.setBackgroundColor(0xFF0C1A21);
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
         hideBars();
+        try {
+            if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != 0)
+                requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1);
+        } catch (Throwable e) { }
     }
 
     private void hideBars() {
@@ -41,8 +47,14 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
-        web.loadUrl("javascript:if(window.save)save()");
+        web.loadUrl("javascript:window.onAppPause&&onAppPause()");
         super.onPause();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (web != null) web.loadUrl("javascript:window.onAppResume&&onAppResume()");
     }
 
     @Override
