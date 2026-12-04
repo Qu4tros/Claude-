@@ -1,0 +1,1 @@
+package android.webkit; public abstract class WebSettings { public void setJavaScriptEnabled(boolean b){} public void setDomStorageEnabled(boolean b){} public void setDatabaseEnabled(boolean b){} public void setAllowFileAccess(boolean b){} }

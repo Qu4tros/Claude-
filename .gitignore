@@ -1,0 +1,7 @@
+build/cls/
+build/stubcls/
+build/*.class
+build/classes.dex
+build/unsigned.apk
+build/release.p12
+build/tools/
