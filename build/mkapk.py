@@ -64,4 +64,5 @@ with zipfile.ZipFile(out,'w') as z:
     add('classes.dex',open('classes.dex','rb').read())
     add('res/mipmap/icon.png',open('icon.png','rb').read(),True)
     add('assets/index.html',open('../app/assets/index.html','rb').read())
+    add('assets/game.js',open('../app/assets/game.js','rb').read())
 print('ok')
