@@ -154,7 +154,7 @@ const TUT=[[null,'👋 Hoş geldin patron! Bu kısa tur oyunun temellerini göst
 // ====================== DURUM ======================
 let S=null,cur='home',sub={},lastRender=0,dirty=true;
 let OPT={snd:1,mus:1};try{Object.assign(OPT,JSON.parse(localStorage.getItem('lojistik_opt')||'{}'))}catch(e){}
-const R=Math.random,rnd=(a,b)=>a+R()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),pick=a=>a[Math.floor(R()*a.length)],cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+let R=Math.random;const rnd=(a,b)=>a+R()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),pick=a=>a[Math.floor(R()*a.length)],cl=(x,a,b)=>Math.max(a,Math.min(b,x));
 function fresh(name){return {ver:2,name:name||'Lojistik A.Ş.',t:0,day:0,cash:450000,hubs:{0:1},veh:[],con:[],loan:0,mgr:{sales:0,ops:0,maint:0,fin:0,hr:0},
  xp:0,fuel:1,eco:{i:1,until:30},ev:{},log:[],hist:[450000],dRev:0,dCost:0,lastRev:0,lastCost:0,tot:{rev:0,cost:0,del:0,late:0,km:0,bought:0,tenders:0,tax:0,fail:0},seq:1,speed:1,month:30}}
 function mig(){const d=fresh(S.name);for(const k in d)if(S[k]===undefined)S[k]=d[k];for(const k in d.tot)if(S.tot[k]===undefined)S.tot[k]=0;

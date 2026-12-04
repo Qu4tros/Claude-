@@ -377,8 +377,3 @@ function loginReward(){const d=new Date().toDateString();if(OPT.lastLogin===d||!
 const _contSlot=contSlot;contSlot=function(n){_contSlot(n);loginReward()};
 const _delSlot=delSlot;delSlot=function(n){const i=slotInfo(n);if(i&&i.iron&&!i.scnDone){if(!confirm(tx('Ironman kaydı! Yine de silinsin mi?')))return}_delSlot(n)};
 
-// ====================== BAŞLAT ======================
-(function(){try{const o=localStorage.getItem('lojistik_save');if(o&&!localStorage.getItem(slotKey(1))){localStorage.setItem(slotKey(1),o);OPT.slot=1;saveOpt()}if(o)localStorage.removeItem('lojistik_save')}catch(e){}})();
-if(OPT.anim===undefined)OPT.anim=1;
-if(OPT.slot&&load(OPT.slot)){go('home');offline();loginReward()}else startScreen();
-requestAnimationFrame(loop);
