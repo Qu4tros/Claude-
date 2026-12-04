@@ -73,7 +73,7 @@ const CITIES=[
  ['Buenos Aires',-34.6,-58.4,'AM',1,1,900e3,'SA','plata'],['Santiago',-33.4,-70.7,'AM',1,1,800e3,'SA','pacSA'],['Lima',-12,-77,'AM',1,0,700e3,'SA','pacSA'],['Bogota',4.7,-74.1,'AM',0,0,600e3,'SA'],
  ['Perth',-31.9,115.9,'AU',1,1,1.4e6,'OC','aussW'],['Melbourne',-37.8,145,'AU',1,1,1.9e6,'OC','aussS'],['Auckland',-36.8,174.8,'NZ',1,0,1.5e6,'OC','tas']
 ].map((c,i)=>({i,n:c[0],lat:c[1],lon:c[2],land:c[3],port:!!c[4],rail:!!c[5],cost:c[6],reg:c[7],wp:c[8]||''}));
-const N=CITIES.length;
+let N=CITIES.length;
 const CARGO=[['Genel kargo',1,'std'],['Konteyner',1,'std'],['Elektronik',1.4,'std'],['Otomotiv parçası',1.2,'std'],['Tekstil',1.05,'std'],['Dökme maden',.75,'std'],['Makine',1.15,'std'],['Tahıl',.8,'std'],['Mobilya',1,'std'],['E-ticaret paketi',1.3,'std'],
  ['Soğuk zincir gıda',1.3,'frigo'],['İlaç',1.7,'frigo'],['Akaryakıt',1.35,'tank'],['Kimyasal',1.5,'tank'],['Tehlikeli madde',1.7,'adr']];
 const EQ={std:['Standart / Tenteli',0,'📦'],frigo:['Frigorifik',.06,'❄️'],tank:['Tanker',.08,'🛢️'],adr:['ADR Tehlikeli Madde',.05,'☢️']};
@@ -718,7 +718,7 @@ SCR.stats=()=>{const byB={};S.veh.forEach(v=>{const b=M[v.m].brand;byB[b]=(byB[b
  const vp=S.veh.map(v=>({v,net:v.earned-(v.spent||0)})).sort((a,b)=>b.net-a.net);
  return `<div class="grid g4">${[['Toplam gelir',fc(S.tot.rev)],['Toplam gider',fc(S.tot.cost)],['Teslimat',fn(S.tot.del)],['Geciken / kayıp',fn(S.tot.late)+' / '+fn(S.tot.fail)],['Taşınan yolcu',fn(S.tot.pax||0)],['Terminal geliri',fc(S.tot.term||0)],['Toplam km',fn(S.tot.km)],['Net değer',fc(netWorth())],['Vergi & gümrük',fc(S.tot.tax)],['Kanal ücretleri',fc(S.tot.canal||0)],['İtibar',Math.round(S.rep)],['Kazanılan ihale',S.tot.tenders]].map(x=>`<div class="card"><div class="lbl">${x[0]}</div><b style="font-size:16px">${x[1]}</b></div>`).join('')}</div>
  <h2>Günlük gelir / gider <small>· son 45 gün</small></h2><div class="card"><canvas id="ch1" style="width:100%;height:120px;display:block"></canvas><div class="mu" style="font-size:11px"><span class="up">■</span> Gelir &nbsp; <span class="dn">■</span> Gider · Dün net: <b>${fc(S.lastRev-S.lastCost)}</b></div></div>
- <div class="grid g2"><div><h2>Bölgelere göre gelir</h2><div class="card">${bars(S.rr,k=>REG[k][0])}</div></div><div><h2>Kategorilere göre gelir</h2><div class="card">${bars(S.rcat,k=>k==='term'?'⚓ Terminaller':CATS[k].ic+' '+CATS[k].n)}</div></div></div>
+ <div class="grid g2"><div><h2>Bölgelere göre gelir</h2><div class="card">${bars(S.rr,k=>REG[k][0])}</div></div><div><h2>Kategorilere göre gelir</h2><div class="card">${bars(S.rcat,k=>({term:'⚓ Terminaller',mega:'🏗️ Mega projeler'}[k]||CATS[k].ic+' '+CATS[k].n))}</div></div></div>
  <h2>Araç kârlılığı</h2><table class="t"><tr><th>ARAÇ</th><th>GELİR</th><th>GİDER</th><th>NET</th><th>GETİRİ</th></tr>${vp.slice(0,20).map(({v,net})=>`<tr><td>${CATS[M[v.m].cat].ic} ${vname(v)} #${v.id}</td><td class="up">${fc(v.earned)}</td><td class="dn">${fc(v.spent||0)}</td><td><b class="${net>=0?'up':'dn'}">${fc(net)}</b></td><td>${pct(net/M[v.m].price)}</td></tr>`).join('')}</table>
  <h2>Marka dağılımı</h2>${Object.keys(byB).length?`<div class="row" style="flex-wrap:wrap">${Object.entries(byB).map(([b,n])=>`<span class="chip">${b}: <b>${n}</b></span>`).join('')}</div>`:'<div class="empty">Araç yok</div>'}
  <h2>Tüm kayıtlar</h2><div class="log">${S.log.map(l=>`<div class="${l.c}"><span class="mu">Gün ${l.d}</span> · ${l.t}</div>`).join('')}</div>`};
@@ -805,6 +805,3 @@ function onAppResume(){if(!paused)return;paused=false;try{if(window.Android)Andr
 document.addEventListener('visibilitychange',()=>{document.hidden?onAppPause():onAppResume()});
 window.addEventListener('pagehide',()=>{if(S)save()});
 setInterval(()=>{if(S&&!paused)save()},15000);
-(function(){try{const o=localStorage.getItem('lojistik_save');if(o&&!localStorage.getItem(slotKey(1))){localStorage.setItem(slotKey(1),o);OPT.slot=1;saveOpt()}if(o)localStorage.removeItem('lojistik_save')}catch(e){}})();
-if(OPT.slot&&load(OPT.slot)){go('home');offline()}else startScreen();
-requestAnimationFrame(loop);

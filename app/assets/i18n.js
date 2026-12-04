@@ -113,7 +113,7 @@ const EN={
 'Petrol fiyatları fırladı!':'Oil prices soared!','OPEC üretimi artırdı, yakıt ucuzladı.':'OPEC raised output, fuel got cheaper.',"Aden Körfezi'nde korsan saldırıları arttı! Deniz riski 3 katına çıktı.":'Piracy surges in the Gulf of Aden! Sea risk tripled.',
 'arızalandı!':'broke down!','gecikme.':'delay.','kaza yaptı! Onarım':'had an accident! Repair','sigorta karşıladı':'covered by insurance','korsan saldırısına uğradı! Fidye':'was attacked by pirates! Ransom','Korsan saldırısı':'Piracy','Kaza':'Accident',
 'Aylık':'Monthly','temettü':'dividend','ofis':'office','depolama':'storage','sigorta':'insurance','Rakipler':'Rivals','teklifi kaptı. Hızlı ol!':'offers taken. Be quicker!','Kasa ekside! Kredi çek veya araç sat.':'Cash is negative! Borrow or sell vehicles.','Seviye atladın':'Level up','kuruldu! İstanbul merkez ofisin hazır.':'founded! Your Istanbul HQ is ready.',"Galeri'den ilk aracını al.":'Buy your first vehicle at the dealer.',
-'gerekli':'required','Bekliyor (grev/kriz)':'Waiting (strike/crisis)','Kampanya':'Campaign','Yolcu':'Passenger'
+'gerekli':'required','Dünya':'World','Ofisler':'Offices','Daha':'More','Finans':'Finance','Mega projeler':'Mega projects','Fabrikalar':'Factories','Araç tasarımı':'Vehicle design','Gayrimenkul':'Real estate','Bildirim merkezi':'Notification center','Ofis binası':'Office building','Ülke':'Country','Kur':'Set','Bekliyor (grev/kriz)':'Waiting (strike/crisis)','Kampanya':'Campaign','Yolcu':'Passenger'
 };
 let TXR=null;
 function tx(s){if(typeof OPT==='undefined'||OPT.lang!=='en'||!s)return s;

@@ -98,6 +98,11 @@ table.t{width:100%;border-collapse:collapse;font-size:12px}table.t td,table.t th
 #mbd .row>.em{width:80px;height:54px;flex-shrink:0;background:#0d2129;border-radius:12px;padding:3px}
 #tut{position:fixed;left:88px;bottom:12px;max-width:380px;background:#173843;border:2px solid var(--gd);border-radius:14px;padding:10px 12px;z-index:60;box-shadow:0 8px 30px rgba(0,0,0,.6);font-size:13px}
 .nb.hl{outline:2px solid var(--gd);animation:pul 1s infinite}@keyframes pul{50%{background:#4a3a10}}
+.anim{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);width:300px;background:rgba(10,30,40,.92);border:1px solid var(--ln);border-radius:16px;padding:10px;z-index:70;pointer-events:none;text-align:center;overflow:hidden}
+.anim .car{width:80px;height:48px;animation:drive 1.5s linear}.anim .road{height:3px;background:repeating-linear-gradient(90deg,#f4bf45 0 12px,transparent 12px 24px);margin:2px 0 6px}
+@keyframes drive{from{transform:translateX(-90px)}to{transform:translateX(300px)}}
+body.cb{--ac:#4aa8ff;--rd:#f08a3c}body.cb .up{color:#4aa8ff}body.cb .dn{color:#f08a3c}
+tr[onclick]{cursor:pointer}
 </style></head><body>
 <div id="app">
  <div id="nav"></div>
@@ -108,4 +113,4 @@ table.t{width:100%;border-collapse:collapse;font-size:12px}table.t td,table.t th
 </div>
 <div id="modal"><div id="mbox"><div id="mhd"><span id="mtt"></span><button class="ib" onclick="closeM()">✕</button></div><div id="mbd"></div></div></div>
 <div id="toast"></div>
-<script src="i18n.js"></script><script src="game.js"></script></body></html>
+<script src="i18n.js"></script><script src="game.js"></script><script src="ext_data.js"></script><script src="ext_core.js"></script><script src="ext_ui.js"></script></body></html>

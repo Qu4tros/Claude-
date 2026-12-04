@@ -28,6 +28,18 @@ public class Bridge {
     }
 
     @JavascriptInterface
+    public void share(String text) {
+        try {
+            Intent i = new Intent("android.intent.action.SEND");
+            i.setType("text/plain");
+            i.putExtra("android.intent.extra.TEXT", text);
+            Intent ch = Intent.createChooser(i, "Paylaş");
+            ch.addFlags(0x10000000);
+            ctx.startActivity(ch);
+        } catch (Throwable e) { }
+    }
+
+    @JavascriptInterface
     public void cancelAll() {
         try {
             AlarmManager am = (AlarmManager) ctx.getSystemService("alarm");
