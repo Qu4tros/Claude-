@@ -79,7 +79,7 @@ function projCost(k,i){return Math.round(PROJT[k][2]*(.5+.5*incF(C(i).cc))*ctySc
 function cstDaily(){const cs=S.cst;if(!cs.on)return;
  cs.proj.forEach(p=>{if(p.done)return;const t=PROJT[p.k],w=S.wh[p.c];let daily=p.cost/t[3];
   if(w){[2,6].forEach(k=>{if((w.st[k]||0)>=20){w.st[k]-=20;daily*=.95}})}
-  spend(daily);p.paid+=daily;p.prog=Math.min(1,p.prog+1/t[3]*(S.pol.min?1.05:1));
+  ACUR=curOf(p.c);spend(daily);ACUR=null;p.paid+=daily;p.prog=Math.min(1,p.prog+1/t[3]*(S.pol.min?1.05:1));
   if(R()<.002){const f=p.cost*.01*fineMul();spend(f);p.prog=Math.max(0,p.prog-.02);log('🦺 '+C(p.c).n+' şantiyesinde iş kazası! Ceza '+fc(f),'r');if(R()<.4)addCase('İş kazası davası',pick(['İşçi ailesi','Sendika']),f*3)}
   if(p.prog>=1){p.done=1;log('🏗️ '+t[1]+' '+C(p.c).n+' '+t[0]+' tamamlandı!','a');addTL('🏗️ '+C(p.c).n+' '+t[0]+' tamamlandı');sfx('ach');
    if(t[4]==='pub'){const g=p.val;earn(settle(g,p.c,p.c).net);log('🏛️ Devlet hakedişi ödendi: '+fc(g),'a')}

@@ -94,7 +94,7 @@ settle=function(g,a,b,o){o=o||{};const B=C(b),k=ctry(b),code=k[2];let fx=1;if(o.
 rentMonth=function(){let t=0;for(const h in S.hubs){t+=(S.rentL[h]||C(+h).cost*.012*rate(curOf(+h)))/rate(curOf(+h))*(1-.15*(S.off[C(+h).reg]||0))}return t};
 function bldMonth(){let t=0;for(const i in S.bld){if(!S.hubs[i])continue;const b=S.bld[i];t+=(C(+i).cost||400e3)*.0015*b.lvl*(b.m.solar?.7:1)*(S.digital?.7:1)}return t}
 const _netWorth=netWorth;
-netWorth=function(){let v=_netWorth();v+=S.props.reduce((s,p)=>s+p.val,0);for(const k in S.fxw)v+=S.fxw[k]/rate(k);for(const k in S.coins)v+=S.coins[k].own*S.coins[k].p;
+netWorth=function(){let v=_netWorth();v+=S.props.reduce((s,p)=>s+p.val,0);for(const k in S.coins)v+=S.coins[k].own*S.coins[k].p;
  for(const i in S.bld)if(S.hubs[i])v+=(S.bld[i].inv||0)*.6;for(const k in S.mega)v+=(S.mega[k].inv||0)*.6;v+=S.ar.reduce((s,r)=>s+r.amtL/rate(r.cur),0);v-=S.bonds.reduce((s,b)=>s+b.amt,0);
  for(const i in S.fact)v+=(S.fact[i].inv||0)*.6;v+=S.ccred*S.co2p;return v};
 interest=function(){return 0.0006*(1-S.mgr.fin*.1)*(S.cautious>S.day?.9:1)*RATEF[rating()]*(1-.03*S.ceo.sk.fin)*(.6+S.infl*10)};
@@ -225,7 +225,7 @@ daily=function(){const monthly=S.day+1>=S.month,quarter=(S.day+1)%90===0,yearly=
  // gayrimenkul değeri
  S.props.forEach(p=>{p.val*=1+(ECO[S.eco.i][1]-1)*.002+S.infl/360});
  // alacaklar
- S.ar=S.ar.filter(r=>{if(r.due>S.day)return true;if(R()<.02*fineMul()){log('💸 '+r.n+' ödemesini yapmadı! '+fl(r.amtL/rate(r.cur),r.cur)+' alacak battı.','r');return false}const u=r.amtL/rate(r.cur);earn(u);log('💰 Vadeli tahsilat: '+r.n+' '+fmtN(r.amtL)+' '+r.cur+' = '+fc(u),'a');return false});
+ S.ar=S.ar.filter(r=>{if(r.due>S.day)return true;if(R()<.02*fineMul()){log('💸 '+r.n+' ödemesini yapmadı! '+fl(r.amtL/rate(r.cur),r.cur)+' alacak battı.','r');return false}const u=r.amtL/rate(r.cur);ACUR=r.cur;earn(u);ACUR=null;log('💰 Vadeli tahsilat: '+r.n+' '+fmtN(r.amtL)+' '+r.cur+' = '+fc(u),'a');return false});
  // vadeli işlemler
  S.fut=S.fut.filter(f=>{if(f.exp>S.day)return true;const idx=f.k==='fuel'?S.fuel:freightIdx(),pl=f.amt*f.dir*(idx/f.e0-1)*5;S.cash+=f.amt+pl;log('📉 Vadeli işlem kapandı: '+(pl>=0?'+':'')+fc(pl),pl>=0?'a':'r');return false});
  // ambargo, afet, altyapı
