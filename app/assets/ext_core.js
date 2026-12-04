@@ -32,7 +32,7 @@ const _mig=mig;
 mig=function(){_mig();
  const D4={rate:Object.fromEntries(Object.keys(CUR).map(k=>[k,CUR[k].b])),cpi:1,infl:.04,ar:[],bonds:[],fut:[],crypto:{c:0,p:30000,on:0},props:[],offshore:0,sub:{},fxw:{},co2p:25,ccred:0,
   ceo:{n:pick(CEON)+' '+pick(LN),lvl:1,xp:0,pts:1,sk:{neg:0,lead:0,vis:0,log:0,fin:0}},culture:'bal',cons:0,boardD:90,evtD:25,pw:{},jv:{},gen:{},emb:[],dis:{},infra:{},popm:{},taxAdj:{},mega:{},fact:{},slots:{},crane:{},bld:{},
-  parts:0,safety:0,pack:1,custom:[],recd:{},tl:[],scope:'world',logo:{col:'#f4bf45',ic:'🚚',paint:0},chal:null,neg:0,cityAdd:[],rentL:{},bst:0,cautious:0,mgrPay:1,hol:null,valm:1,qRev:0,qPrev:0,lastYear:0,iron:0,realtime:0,digital:0,charD:-99,ch:0,tot2:{dc:{}}};
+  parts:0,safety:0,pack:1,custom:[],recd:{},tl:[],scope:'world',logo:{col:'#f4bf45',ic:'🚚',paint:0},chal:null,neg:0,cityAdd:[],rentL:{},bst:0,cautious:0,mgrPay:1,hol:null,valm:1,qRev:0,qPrev:0,lastYear:0,iron:0,realtime:0,digital:0,charD:-99,ch:0,tot2:{dc:{}},coins:{},cryOn:0,mars:{pop:500,dust:0,b:{}}};
  for(const k in D4)if(S[k]===undefined)S[k]=D4[k];
  // özel şehirler ve modeller
  CITIES.length=BASE_N;N=BASE_N;S.cityAdd.forEach(c=>CITIES.push(Object.assign({},c,{i:CITIES.length})));N=CITIES.length;for(const k in SP)delete SP[k];for(const k in PC)delete PC[k];
@@ -40,7 +40,8 @@ mig=function(){_mig();
  for(const h in S.hubs){if(!S.bld[h])S.bld[h]={lvl:1,m:{}};if(S.rentL[h]===undefined)S.rentL[h]=C(+h).cost*.012*rate(curOf(+h))}
  S.crew.forEach(c=>{if(!c.tr)c.tr=pick(Object.keys(TRAITS));if(!c.age)c.age=ri(22,55)});
  S.veh.forEach(v=>{['aero','xtank','sleep','bbox','gen'].forEach(k=>{if(v.up[k]===undefined)v.up[k]=0})});
- S.con.forEach(c=>{if(!c.cur){c.cur=curOf(c.fd);c.r0=rate(c.cur)}})};
+ S.con.forEach(c=>{if(!c.cur){c.cur=curOf(c.fd);c.r0=rate(c.cur)}});
+ COINS.forEach(([k,,p0])=>{if(!S.coins[k])S.coins[k]={p:p0,own:0,h:[]}});if(S.crypto&&S.crypto.c){S.coins.LJC.own+=S.crypto.c*S.crypto.p/S.coins.LJC.p;S.crypto.c=0}if(S.crypto&&S.crypto.on&&!S.cryOn)S.cryOn='LJC'};
 const _newCrew=newCrew;newCrew=function(l){const c=_newCrew(l);c.tr=pick(Object.keys(TRAITS));c.age=ri(21,50);return c};
 function customModel(cm){const c=CATS[cm.cat],t=cm.tier,q=1;return {id:M.length,bi:-1,brand:(S?S.name.split(' ')[0]:'Özel')+' Motors',cat:cm.cat,name:cm.name,tier:t,q,rel:.9+cm.r*.02,col:cm.col||'#f4bf45',tech:'',custom:1,
  cap:Math.round(c.cap[t]*(1+cm.b*.08)*10)/10,spd:Math.round(c.spd[t]*(1+cm.e*.06)),fuel:+(c.fuel[t]*(1+cm.e*.05-cm.r*.04)).toFixed(2),fp:0,price:Math.round(c.price[t]*(1+.12*(cm.b+cm.e+cm.r))/1000)*1000,
@@ -73,14 +74,14 @@ legDays=function(v,a,b){const m=M[v.m],cr=crewOf(v);let mul=1;
  if(cr){const t=cr.tr;if(t==='fast')mul*=1.05;if(t==='night'&&nightNow())mul*=1.08}
  if(hasMod(a,'ops'))mul*=1.03;if(S.culture==='eff')mul*=1.05;if(S.culture==='happy')mul*=.97;mul*=1+.01*S.ceo.sk.log;
  if(crisisOn('cyber')&&anyMod('it'))mul/=.8;if(S.dis[a]>S.day||S.dis[b]>S.day)mul*=.6;
- let d=_legDays(v,a,b)/mul;if(m.cat==='rocket')d=20+m.tier*-1.5;
+ let d=_legDays(v,a,b)/mul;if(m.cat==='rocket')d=(20-1.5*m.tier)*(S.mars.dust>S.day?1.3:1)-(S.mars.b.ramp?3:0);
  const cr2=S.crane[a]||0;if(cr2)d-=CATS[m.cat].load*.15*cr2;
  if(((CATS[m.cat].sea&&S.slots[a]&&S.slots[a].p)||(['plane','pax','airship'].includes(m.cat)&&S.slots[a]&&S.slots[a].a)))d-=CATS[m.cat].load*.2;
  return Math.max(.05,d)};
 fuelCost=function(v,d,a){const m=M[v.m],c=m.cat,cr=crewOf(v);let k=m.fp?1:fuelIdx();
  if((c==='ship'||c==='ferry'||c==='barge')&&hasT('lng'))k*=.75;if((c==='plane'||c==='pax'||c==='airship')&&hasT('saf'))k*=.85;if(c==='train'&&hasT('h2'))k*=.7;
  if(m.fp){if(S.mega.charge)k*=.5;if(a!==undefined&&hasMod(a,'charge'))k*=.6}else k*=1-Math.min(.2,.02*megaN('fuel'));
- if(cr&&cr.tr==='eco')k*=.94;
+ if(cr&&cr.tr==='eco')k*=.94;if(c==='rocket'&&S.mars.b.water)k*=.75;
  return d*VS(v).fuel*(m.fp||CATS[c].fp)*k*dif()[2]*cpi()};
 const _vCrew=vCrew;vCrew=function(v){return _vCrew(v)*cpi()*(S.mgrPay||1)};
 payMul=function(cat){let m=dif()[3]*(1+adEff('pay'))*(crisisOn('pandemic')?1.1:1)*(1+S.mgr.sales*.06)*ECO[S.eco.i][1]*(evOn('boom')?1.25:1)*(hasT('ai')?1.05:1)*(cat==='truck'&&hasT('drone')?1.08:1)*(0.9+S.rep/500);
@@ -93,7 +94,7 @@ settle=function(g,a,b,o){o=o||{};const B=C(b),k=ctry(b),code=k[2];let fx=1;if(o.
 rentMonth=function(){let t=0;for(const h in S.hubs){t+=(S.rentL[h]||C(+h).cost*.012*rate(curOf(+h)))/rate(curOf(+h))*(1-.15*(S.off[C(+h).reg]||0))}return t};
 function bldMonth(){let t=0;for(const i in S.bld){if(!S.hubs[i])continue;const b=S.bld[i];t+=(C(+i).cost||400e3)*.0015*b.lvl*(b.m.solar?.7:1)*(S.digital?.7:1)}return t}
 const _netWorth=netWorth;
-netWorth=function(){let v=_netWorth();v+=S.props.reduce((s,p)=>s+p.val,0);for(const k in S.fxw)v+=S.fxw[k]/rate(k);v+=S.crypto.c*S.crypto.p;
+netWorth=function(){let v=_netWorth();v+=S.props.reduce((s,p)=>s+p.val,0);for(const k in S.fxw)v+=S.fxw[k]/rate(k);for(const k in S.coins)v+=S.coins[k].own*S.coins[k].p;
  for(const i in S.bld)if(S.hubs[i])v+=(S.bld[i].inv||0)*.6;for(const k in S.mega)v+=(S.mega[k].inv||0)*.6;v+=S.ar.reduce((s,r)=>s+r.amtL/rate(r.cur),0);v-=S.bonds.reduce((s,b)=>s+b.amt,0);
  for(const i in S.fact)v+=(S.fact[i].inv||0)*.6;v+=S.ccred*S.co2p;return v};
 interest=function(){return 0.0006*(1-S.mgr.fin*.1)*(S.cautious>S.day?.9:1)*RATEF[rating()]*(1-.03*S.ceo.sk.fin)*(.6+S.infl*10)};
@@ -120,7 +121,7 @@ function pushCon(o,d,cat,tons,cg,mult,extra){const c=CATS[cat],est=estDays(o,d,c
  const k=Object.assign({id:S.seq++,o,d,cat,fo:o,fd:d,stg:[{o,d,cat}],si:0,cargo:cg[0],eq:cg[2],tons,pay,cl:ri(0,CLIENTS.length-1),dl:S.day+Math.ceil(est*rnd(1.6,2.3)+1),exp:S.day+ri(3,7),st:'open'},extra||{});decorate(k);S.con.push(k);return k}
 function genRiver(){const rs=Object.values(RIVI);for(let t=0;t<10;t++){const r=pick(rs),o=pick(r),d=pick(r);if(o===d||!S.hubs[o]&&R()<.7)continue;if(!feas('barge',o,d))continue;
  const lv=level(),mt=cl(Math.floor(lv/2)+ri(-1,1),0,5);pushCon(o,d,'barge',Math.round(CATS.barge.cap[mt]*rnd(.4,.9)),pickCargo(),1);return}}
-function genSpace(){const sp=S.mega.space;if(!sp)return;const out=R()<.6,o=out?sp.c:MARS,d=out?MARS:sp.c;const own=S.veh.filter(v=>M[v.m].cat==='rocket').map(v=>VS(v).cap),mc=own.length?Math.max(...own):CATS.rocket.cap[ri(0,2)],t=Math.max(1,Math.round(mc*rnd(.4,.9)));pushCon(o,d,'rocket',t,['Mars kolonisi ikmali',1.5,'std'],1,{dl:S.day+45,exp:S.day+10})}
+function genSpace(){const sp=S.mega.space;if(!sp)return;const out=R()<.6,o=out?sp.c:MARS,d=out?MARS:sp.c,ml=marsLvl(),mine=!out&&S.mars.b.mine&&R()<.6;const own=S.veh.filter(v=>M[v.m].cat==='rocket').map(v=>VS(v).cap),mc=own.length?Math.max(...own):CATS.rocket.cap[ri(0,2)],t=Math.max(1,Math.round(mc*rnd(.4,.9)));pushCon(o,d,'rocket',t,mine?['Nadir Mars minerali',4.5,'std']:['Mars kolonisi ikmali',1.5,'std'],(1+.15*(ml-1))*(S.mars.b.farm?1.2:1),{dl:S.day+45,exp:S.day+10})}
 function genAid(ci){const hubs=Object.keys(S.hubs).map(Number).filter(h=>h!==ci&&feas('truck',h,ci));if(!hubs.length)return;const o=pick(hubs);
  pushCon(o,ci,'truck',ri(10,30),['İnsani yardım malzemesi',1.4,'std'],1,{aid:1,dl:S.day+ri(3,6)})}
 
@@ -150,7 +151,7 @@ function deliverCon(v,k,lost,L,dmg){if(!k)return;const m=M[v.m];
  else{S.rep=cl(S.rep+(k.vip?2:1)*.8+(k.aid?2:0),0,100);S.cl[k.cl]=cl(S.cl[k.cl]+5,0,100)}
  if(dmg>0){g*=1-dmg;log('📦 '+k.cargo+' yükünde %'+Math.round(dmg*100)+' hasar.','y')}
  const st=settle(g,k.fo,k.fd,{r0:k.r0});let net=st.net;S.mConRev+=net;
- if(S.crypto.on){const cc=net*.1;net-=cc;S.crypto.c+=cc/S.crypto.p}
+ if(S.cryOn&&S.coins[S.cryOn]){const cc=net*.1;net-=cc;S.coins[S.cryOn].own+=cc/S.coins[S.cryOn].p}if(k.fd===MARS)S.mars.pop+=k.tons*15*(S.mars.b.hab?2:1);
  if(k.term){S.ar.push({amtL:net*rate(k.cur),cur:k.cur,due:S.day+k.term,n:CLIENTS[k.cl]});rec(v,net,k.fd);S.tot.rev+=0}else{earn(net);rec(v,net,k.fd)}
  k.st='done';S.tot.del++;S.tot2.dc[m.cat]=(S.tot2.dc[m.cat]||0)+1;const lv=level();S.xp+=Math.round((6+Math.log10(g)*3)*(S.iron?1.5:1));
  S.ceo.xp+=1*(anyMod('pent')?1.5:1);while(S.ceo.xp>=S.ceo.lvl*50){S.ceo.xp-=S.ceo.lvl*50;S.ceo.lvl++;S.ceo.pts++;log('👔 CEO '+S.ceo.n+' seviye '+S.ceo.lvl+'! Yetenek puanı kazandın.','y')}
@@ -197,7 +198,7 @@ daily=function(){const monthly=S.day+1>=S.month,quarter=(S.day+1)%90===0,yearly=
  const r0=S.dRev;_daily();
  // kurlar, enflasyon, kripto
  for(const k in S.rate){const c=CUR[k];S.rate[k]=Math.max(c.b*.3,S.rate[k]*Math.exp(c.dr/360+c.v*gauss()/19))}
- S.infl=cl(S.infl+rnd(-.002,.002),.01,.15);S.cpi*=1+S.infl/360;S.crypto.p=Math.max(500,S.crypto.p*Math.exp(gauss()*.04));S.co2p*=1+.08/360;
+ S.infl=cl(S.infl+rnd(-.002,.002),.01,.15);S.cpi*=1+S.infl/360;COINS.forEach(([k,,,vol,dr])=>{const o=S.coins[k];o.p=Math.max(1e-4,o.p*Math.exp(dr+vol*gauss()));o.h.push(o.p);if(o.h.length>60)o.h.shift()});marsDaily();S.co2p*=1+.08/360;
  // tatiller
  const h=holiday();if(h&&(!S.hol||S.hol!==h[2])){S.hol=h[2];log(h[3]+' '+h[2]+' başladı! Navlun talebi '+(h[4]>1?'arttı':'azaldı')+'.','y')}else if(!h)S.hol=null;
  // ek teklifler
@@ -213,13 +214,13 @@ daily=function(){const monthly=S.day+1>=S.month,quarter=(S.day+1)%90===0,yearly=
  S.veh.filter(v=>v.st==='parcel').forEach(v=>{const m=M[v.m],k=per[v.city],inc=VS(v).cap*Math.sqrt(popOf(v.city))*60*payMul('truck')/(1+.05*(k-1))*(m.tech==='drone'?1.4:1);
   const fc0=fuelCost(v,150,v.city);const st=settle(inc,v.city,v.city);earn(st.net);spend(fc0);v.earned+=st.net;v.spent=(v.spent||0)+fc0;S.tot.parcel=(S.tot.parcel||0)+st.net;S.rcat.van=(S.rcat.van||0)+st.net;v.km+=150;v.cond=Math.max(5,v.cond-.4)});
  // kiralanan araçlar
- S.veh.filter(v=>v.st==='rented').forEach(v=>{const g=M[v.m].price*.0015;earn(g);v.earned+=g;v.cond=Math.max(5,v.cond-.3)});
+ S.veh.filter(v=>v.st==='rented').forEach(v=>{const g=M[v.m].price*.0008;earn(g);v.earned+=g;v.cond=Math.max(5,v.cond-.3)});
  // fabrikalar
  for(const ci in S.fact){const f=S.fact[ci],w=S.wh[ci],R0=FACT[f.k];if(!w||!S.hubs[ci])continue;let ok=R0[2].every(([k,q])=>(w.st[k]||0)>=q*f.lvl);
   if(ok&&whUsed(+ci)+R0[3][1]*f.lvl<=whCap(+ci)){R0[2].forEach(([k,q])=>w.st[k]-=q*f.lvl);w.st[R0[3][0]]=(w.st[R0[3][0]]||0)+R0[3][1]*f.lvl;f.days=(f.days||0)+1}else f.idle=(f.idle||0)+1}
  // mega projeler
- let mi=0;const mg=S.mega;if(mg.road)mi+=20e3*Math.sqrt(popOf(mg.road.a)+popOf(mg.road.b));if(mg.hyper)mi+=400e3*Math.sqrt(popOf(mg.hyper.a)*popOf(mg.hyper.b))/4;if(mg.space)mi+=900e3;
- if(mg.fuel)mi+=8e3*mg.fuel.n;if(mg.charge)mi+=12e3;if(mg.shop)mi+=10e3;if(mg.museum)mi+=15e3;if(mg.factory)mi+=S.custom.length*60e3;
+ let mi=0;const mg=S.mega;if(mg.road)mi+=35e3*Math.sqrt(popOf(mg.road.a)+popOf(mg.road.b));if(mg.hyper)mi+=400e3*Math.sqrt(popOf(mg.hyper.a)*popOf(mg.hyper.b))/4;if(mg.space)mi+=500e3;
+ if(mg.fuel)mi+=15e3*mg.fuel.n;if(mg.charge)mi+=12e3;if(mg.shop)mi+=10e3;if(mg.museum)mi+=15e3;if(mg.factory)mi+=S.custom.length*60e3;
  mi*=ECO[S.eco.i][1]*cpi();if(mi){earn(mi);S.tot.mega=(S.tot.mega||0)+mi;S.rcat.mega=(S.rcat.mega||0)+mi}
  // gayrimenkul değeri
  S.props.forEach(p=>{p.val*=1+(ECO[S.eco.i][1]-1)*.002+S.infl/360});
@@ -302,3 +303,30 @@ const _vsvg=vsvg;vsvg=function(m){return _vsvg(S&&S.logo&&S.logo.paint?Object.as
 
 const _hubOk=hubOk;hubOk=function(cat,h){if(cat==='barge')return Object.values(RIVI).some(r=>r.includes(h));if(cat==='rocket')return !!S.mega.space&&S.mega.space.c===h;if(C(h).land==='MARS')return false;return _hubOk(cat,h)};
 let SIMU=0;const _simulate=simulate;simulate=function(d){SIMU=1;try{_simulate(d)}finally{SIMU=0}};
+
+// ====================== KRİPTO PARALAR ======================
+const COINS=[['LJC','LojiCoin',30000,.04,.0004],['KRG','KargoToken',2.5,.08,.001],['NVL','NavlunNet',140,.06,0],['DZB','DenizBit',.5,.12,-.0006]];
+// ====================== MARS KOLONİSİ ======================
+const MLV=[0,2e3,8e3,25e3,80e3,250e3],MLN=['Karakol','Üs','Yerleşim','Kasaba','Şehir','Metropol'];
+const MB=[['hab','Kubbe habitat','🏠',80e6,'Koloni nüfusu 2 kat hızlı büyür'],['farm','Sera','🌱',60e6,'Mars seferleri +%20 ödeme'],['water','Buz/su çıkarma','💧',120e6,'Roket yakıtı Mars\'ta üretilir: yakıt -%25'],
+ ['solar','Güneş tarlası','☀️',90e6,'Mars şubesi gideri yok, +100 karbon kredisi/gün'],['ramp','Roket rampası','🛫',150e6,'Roket seferleri 3 gün kısa'],['mine','Nadir maden ocağı','⛏️',250e6,'Mars→Dünya maden işleri (×3 ödeme) ve günlük maden geliri']];
+function marsLvl(){let l=1;MLV.forEach((t,i)=>{if(S.mars.pop>=t)l=i+1});return Math.min(6,l)}
+function marsDaily(){const m=S.mars;if(!S.mega.space)return;m.pop*=1.0008*(m.b.hab?1.0008:1);
+ if(m.dust<=S.day&&R()<.02){m.dust=S.day+ri(3,8);log('🌪️ Mars\'ta toz fırtınası! Roket seferleri %30 uzun sürecek.','y')}
+ if(m.b.solar)S.ccred+=100;if(m.b.mine&&S.hubs[MARS]){const g=120e3*marsLvl()*cpi();earn(g);S.rcat.mega=(S.rcat.mega||0)+g}
+ if(S.hubs[MARS]&&!m.b.solar&&S.day%30===0)spend(2e6);
+ const l=marsLvl();if(l>(m.l||1)){m.l=l;log('🔴 Mars kolonisi büyüdü: '+MLN[l-1]+' ('+fn(m.pop)+' kişi)! Mars işleri daha kârlı.','a');addTL('🔴 Mars kolonisi: '+MLN[l-1])}}
+// ====================== OPTİMİZASYON ======================
+let CIX=null,CIXa=null,CIXn=-1;
+crewOf=function(v){if(CIXa!==S.crew||CIXn!==S.crew.length){CIX=new Map();for(const c of S.crew)CIX.set(c.id,c);CIXa=S.crew;CIXn=S.crew.length}return CIX.get(v.cr)};
+let RTC={d:-1,s:null,v:'BBB'};const _rating=rating;rating=function(){if(RTC.d!==S.day||RTC.s!==S)RTC={d:S.day,s:S,v:_rating()};return RTC.v};
+const HEAVY=new Set(['world','hubs','tele','props','staff','stats','notif','prefs','editor','design','recs','fin','office','market','con','fleet','shop','mars']);
+function isTyping(){const a=document.activeElement;return !!a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&!!a.closest('#main,#mbd')}
+let lastTop=0,lastTick=0,lastMap=0;
+loop=function(ts){const dt=Math.min(.25,(ts-(lastT||ts))/1000);lastT=ts;
+ if(S&&!paused&&S.speed>0){S.t+=S.realtime?dt/86400*S.speed:dt*S.speed/4;stepVeh();while(Math.floor(S.t)>S.day)daily()}
+ if(S){if(dirty&&cur!=='map'&&!isTyping()&&ts-lastRender>(HEAVY.has(cur)?1500:400))render();else if(ts-lastTick>200){lastTick=ts;tickUI()}
+  if(ts-lastTop>250){lastTop=ts;drawTop()}if(cur==='map'&&ts-lastMap>33){lastMap=ts;drawMap()}}
+ requestAnimationFrame(loop)};
+tickUI=function(){const els=document.querySelectorAll('[data-p]');if(!els.length)return;const mp=new Map();for(const v of S.veh)mp.set(''+v.id,v);
+ els.forEach(e=>{const v=mp.get(e.dataset.p);if(v&&v.leg)e.style.width=(cl((S.t-v.leg.s)/(v.leg.e-v.leg.s),0,1)*100)+'%'})};

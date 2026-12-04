@@ -59,7 +59,7 @@ const INDC={Tarım:{ic:'🌾',c:[0,1,9,4],d:[7]},Enerji:{ic:'⛽',c:[5],d:[2,8]}
  ['Basel',47.56,7.59,'EA',0,1,900e3,'EU','','CH',.18,'Lojistik'],['Budapeşte',47.5,19.04,'EA',0,1,600e3,'EU','','HU',1.75,'Sanayi'],['Belgrad',44.8,20.46,'EA',0,1,400e3,'EU','','RS',1.4,'Sanayi'],
  ['Gdańsk',54.35,18.65,'EA',1,1,500e3,'EU','balt','PL',.47,'Liman'],['Lyon',45.76,4.84,'EA',0,1,800e3,'EU','','FR',1.4,'Sanayi'],['Marsilya',43.3,5.37,'EA',1,1,900e3,'EU','medW','FR',.87,'Liman'],
  ['Valensiya',39.47,-.38,'EA',1,1,700e3,'EU','medW','ES',.8,'Liman'],['Cenova',44.4,8.93,'EA',1,1,800e3,'EU','medW','IT',.58,'Liman'],['Anvers',51.22,4.4,'EA',1,1,900e3,'EU','nsea','BE',.53,'Liman'],
- ['Mars Kolonisi',-58,-150,'MARS',0,0,5e9,'OC','','MR',.01,'Uzay']
+ ['Mars Kolonisi',-58,-150,'MARS',0,0,500e6,'OC','','MR',.01,'Uzay']
 ].forEach(c=>CITIES.push({i:CITIES.length,n:c[0],lat:c[1],lon:c[2],land:c[3],port:!!c[4],rail:!!c[5],cost:c[6],reg:c[7],wp:c[8],cc:c[9],pop:c[10],ind:c[11]}));
 N=CITIES.length;
 const MARS=CITIES.find(c=>c.land==='MARS').i,BASE_N=N;
@@ -74,7 +74,7 @@ Object.assign(CATS,{
  van:{n:'Kurye & Van',ic:'🛵',city:1,hrs:10,rate:.12,load:.05,deliv:1,crew:1,crewDay:80,fp:1.2,wear:2000,lvl:1,dist:1.25,cap:[.2,1,1.5,2.5,3.5,5],spd:[60,90,100,110,110,100],fuel:[.03,.08,.1,.12,.14,.16],price:[3e3,25e3,35e3,45e3,55e3,70e3],crewN:'kurye'},
  barge:{n:'Nehir gemisi',ic:'🛳️',river:1,hrs:20,rate:.05,load:.5,deliv:5,crew:4,crewDay:600,fp:.8,wear:5000,lvl:3,dist:1.3,cap:[1000,1500,2000,3000,4000,6000],spd:[15,17,18,18,20,20],fuel:[3,4,5,6,8,10],price:[1.5e6,2.4e6,3.2e6,4.5e6,6e6,8.5e6],crewN:'gemici'},
  airship:{n:'Kargo zeplini',ic:'🎈',hrs:20,rate:1.2,load:.2,deliv:10,crew:5,crewDay:2000,fp:.9,wear:6000,lvl:7,dist:1.05,cap:[20,40,60,100,150,250],spd:[110,120,130,140,150,150],fuel:[.5,.8,1,1.5,2,3],price:[8e6,15e6,25e6,40e6,60e6,90e6],range:[3000,4000,5000,6000,8000,10000],crewN:'zeplin ekibi'},
- rocket:{n:'Uzay aracı',ic:'🚀',space:1,hrs:24,rate:40,load:2,deliv:30,crew:6,crewDay:20000,fp:2,wear:1500,lvl:12,dist:1,cap:[2,5,10,20,50,100],spd:[100,110,120,130,140,150],fuel:[5,8,12,18,25,40],price:[150e6,300e6,500e6,800e6,1.2e9,2e9],crewN:'astronot'}});
+ rocket:{n:'Uzay aracı',ic:'🚀',space:1,hrs:24,rate:20,load:2,deliv:30,crew:6,crewDay:20000,fp:2,wear:1500,lvl:12,dist:1,cap:[8,14,22,34,50,80],spd:[100,110,120,130,140,150],fuel:[5,8,12,18,25,40],price:[150e6,280e6,480e6,750e6,1.15e9,1.8e9],crewN:'astronot'}});
 CARGO_CATS.push('barge');
 CREWT.van='Kurye';CREWT.barge='Kaptan';CREWT.airship='Pilot';CREWT.rocket='Astronot';
 // yeni markalar (özgün isimler)
