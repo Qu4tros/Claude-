@@ -106,6 +106,10 @@ tr[onclick]{cursor:pointer}
 #mbox.wide{max-width:980px}.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px;margin-top:10px}
 .ccard{position:relative;overflow:hidden;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:4px;min-height:185px;border:1px solid var(--ln)}.ccard .btn{margin-top:auto}
 .odot{width:10px;height:10px;border-radius:50%;background:var(--gd);margin-left:4px;align-self:flex-start;box-shadow:0 0 8px var(--gd)}
+.mapx{position:absolute;z-index:5;background:rgba(20,25,28,.88);border:1px solid #3a4146;border-radius:8px;padding:5px 10px;font-size:12px;color:#d6cdbb}
+.mapx.tl{left:10px;top:10px}.mapx.tr{right:10px;top:10px;font-weight:700}.mapx.bl{left:10px;bottom:56px;display:flex;gap:10px;font-size:11px}
+.mapbar{position:absolute;left:50%;transform:translateX(-50%);bottom:6px;z-index:5;display:flex;background:rgba(20,25,28,.94);border:1px solid #3a4146;border-radius:10px;overflow:hidden;max-width:96%}
+.mapbar b{display:flex;flex-direction:column;align-items:center;padding:5px 11px;font-size:10.5px;color:#c9c2b4;font-weight:600;white-space:nowrap}.mapbar b.on{background:#2d3438;color:#ffcf33}.mapbar i{font-style:normal;font-size:16px}
 </style></head><body>
 <div id="app">
  <div id="nav"></div>
@@ -116,4 +120,4 @@ tr[onclick]{cursor:pointer}
 </div>
 <div id="modal"><div id="mbox"><div id="mhd"><span id="mtt"></span><button class="ib" onclick="closeM()">✕</button></div><div id="mbd"></div></div></div>
 <div id="toast"></div>
-<script src="i18n.js"></script><script src="game.js"></script><script src="ext_data.js"></script><script src="ext_core.js"></script><script src="ext_ui.js"></script><script src="ext_biz.js"></script><script src="ext_more.js"></script><script src="ext_life.js"></script><script src="ext_games.js"></script><script src="ext_money.js"></script><script src="ext_world2.js"></script><script src="ext_gal.js"></script><script src="boot.js"></script></body></html>
+<script src="i18n.js"></script><script src="game.js"></script><script src="ext_data.js"></script><script src="ext_core.js"></script><script src="ext_ui.js"></script><script src="ext_biz.js"></script><script src="ext_more.js"></script><script src="ext_life.js"></script><script src="ext_games.js"></script><script src="ext_money.js"></script><script src="ext_world2.js"></script><script src="ext_gal.js"></script><script src="ext_map.js"></script><script src="boot.js"></script></body></html>

@@ -749,8 +749,10 @@ function initMap(){const cv=document.getElementById('mapc');if(!cv)return;
  cv.onpointerup=e=>{if(drag&&!drag.mv){const r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;let best=null,bd=22;CITIES.forEach(c=>{const p=proj(c.lon,c.lat,cv);const d=Math.hypot(p[0]-px,p[1]-py);if(d<bd){bd=d;best=c}});if(best)cityDlg(best.i)}drag=null}}
 function proj(lon,lat,cv){const s=cv.clientWidth/360*MV.z;return [cv.clientWidth/2+(lon-MV.x)*s,cv.clientHeight/2-(lat-MV.y)*s]}
 function zoom(f){MV.z=cl(MV.z*f,1,20)}
-SCR.map=()=>`<canvas id="mapc"></canvas><div class="mapui"><button class="ib" onclick="zoom(1.4)">＋</button><button class="ib" onclick="zoom(1/1.4)">－</button><button class="ib" onclick="MV={x:20,y:30,z:2.2}">🌍</button><button class="ib" onclick="MV={x:34.5,y:39,z:13}" style="font-size:11px;font-weight:800">TR</button></div>
- <div class="maplg">🏢 Şube · ● Şehir · <span class="gd">━</span> Sözleşme · <span class="up">━</span> Hat · <span style="color:#4aa8ff">━</span> Diğer — Şehre dokun</div>`;
+SCR.map=()=>`<canvas id="mapc"></canvas><div class="mapx tl"><span class="mu">Keşfedilen:</span> <b class="gd">${explored()}%</b></div><div class="mapx tr" id="mapinfo"></div>
+ <div class="mapui" style="top:auto;bottom:56px;right:10px"><button class="ib" onclick="zoom(1/1.4)">－</button><button class="ib" onclick="zoom(1.4)">＋</button></div>
+ <div class="mapx bl"><span>🖐 Kaydır</span><span>🤏 Yakınlaştır</span><span class="gd" onclick="myLoc()">📍 Konumum</span><span onclick="MV={x:20,y:30,z:2.2}">🌍</span><span onclick="MV={x:34.5,y:39,z:13}">TR</span><span onclick="MV={x:10,y:50,z:9}">AB</span></div>
+ <div class="mapbar">${[['map','🗺️','Harita'],['quick','⚡','Hızlı iş'],['con','📦','Yük pazarı'],['act','🚚','Aktif seferler'],['tn','🔨','İhaleler'],['hubs','🏢','Şubeler']].map(t=>`<b class="${t[0]==='map'?'on':''}" onclick="mapTab('${t[0]}')"><i>${t[1]}</i>${t[2]}</b>`).join('')}</div>`;
 const PC={};
 function legPath(cat,a,b){const k=cat+a+'_'+b;if(PC[k])return PC[k];let pts;const A=C(a),B=C(b);
  if(CATS[cat].sea){const p=seaPath(a,b);pts=p?p.pts.map(x=>[x[0],x[1]]):[[A.lat,A.lon],[B.lat,B.lon]]}
@@ -762,20 +764,25 @@ function legPath(cat,a,b){const k=cat+a+'_'+b;if(PC[k])return PC[k];let pts;cons
 function pathPos(P,t){const L=P.cum[P.cum.length-1]*t;for(let i=1;i<P.pts.length;i++)if(P.cum[i]>=L){const f=(L-P.cum[i-1])/((P.cum[i]-P.cum[i-1])||1);return [P.pts[i-1][0]+(P.pts[i][0]-P.pts[i-1][0])*f,P.pts[i-1][1]+(P.pts[i][1]-P.pts[i-1][1])*f]}return P.pts[P.pts.length-1]}
 function strokePath(x,cv,pts){[0,-360,360].forEach(o=>{if(o&&!pts.some(p=>o<0?p[1]>180:p[1]<-180))return;x.beginPath();pts.forEach((p,i)=>{const r=proj(p[1]+o,p[0],cv);i?x.lineTo(r[0],r[1]):x.moveTo(r[0],r[1])});x.stroke()})}
 function drawMap(){const cv=document.getElementById('mapc');if(!cv)return;const w=cv.clientWidth,h=cv.clientHeight,dp=devicePixelRatio||1;if(cv.width!==w*dp||cv.height!==h*dp){cv.width=w*dp;cv.height=h*dp}
- const x=cv.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.fillStyle='#0a2633';x.fillRect(0,0,w,h);
- x.strokeStyle='rgba(120,180,200,.07)';x.lineWidth=1;for(let lo=-180;lo<=180;lo+=30){const a=proj(lo,85,cv),b=proj(lo,-60,cv);x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke()}
- for(let la=-60;la<=80;la+=20){const a=proj(-180,la,cv),b=proj(180,la,cv);x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke()}
- const poly=(p)=>{x.beginPath();p.forEach((q,i)=>{const r=proj(q[0],q[1],cv);i?x.lineTo(r[0],r[1]):x.moveTo(r[0],r[1])});x.closePath();x.fill();x.stroke()};
- x.fillStyle='#1d4a3f';x.strokeStyle='#2b6b5a';LAND.forEach(poly);x.fillStyle='#0a2633';SEA.forEach(poly);
- S.veh.forEach(v=>{if(v.line){const st=v.line.s;x.strokeStyle='rgba(53,211,154,.3)';x.setLineDash([5,5]);for(let i=0;i<st.length;i++){if(st.length===2&&i===1)break;strokePath(x,cv,legPath(M[v.m].cat,st[i],st[(i+1)%st.length]).pts)}x.setLineDash([])}});
- CITIES.forEach(c=>{const p=proj(c.lon,c.lat,cv),own=S.hubs[c.i];if(p[0]<-50||p[0]>w+50||p[1]<-20||p[1]>h+20)return;x.beginPath();x.arc(p[0],p[1],own?6:3.5,0,7);x.fillStyle=own?'#f4bf45':S.wh[c.i]?'#35d39a':'#cfe3ea';x.fill();
-  if(own||MV.z>=5||(c.i<22&&c.reg!=='TR'&&MV.z>=2)||(c.i<22&&MV.z>=3.5)){x.font=(own?'bold ':'')+'11px system-ui';x.fillStyle=own?'#f4bf45':'#a8c3cc';x.fillText((own?'🏢 ':'')+tx(c.n),p[0]+7,p[1]-5)}
-  const wx=wxAt(c.i);if(wx&&MV.z>=2&&(own||c.i%3===0)){x.font='11px system-ui';x.fillText(WX[wx.k][1],p[0]-16,p[1]+4)}});
+ const x=cv.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.fillStyle='#101417';x.fillRect(0,0,w,h);const z=MV.z,vis=p=>p[0]>-60&&p[0]<w+60&&p[1]>-60&&p[1]<h+60;
+ const poly=p=>{x.beginPath();p.forEach((q,i)=>{const r=proj(q[0],q[1],cv);i?x.lineTo(r[0],r[1]):x.moveTo(r[0],r[1])});x.closePath();x.fill();x.stroke()};
+ x.lineWidth=1;x.fillStyle='#2d3438';x.strokeStyle='#454d52';LAND.forEach(poly);x.fillStyle='#101417';x.strokeStyle='#2b3236';SEA.forEach(poly);
+ x.lineCap='round';if(typeof ROADS!=='undefined')ROADS.forEach(r=>{const A=C(r[0]),B=C(r[1]);if(!A||!B)return;const p=proj(A.lon,A.lat,cv),q=proj(B.lon,B.lat,cv);if(!vis(p)&&!vis(q))return;x.strokeStyle=r[2]?'#727a80':'#4d555a';x.lineWidth=(r[2]?1.7:1)*Math.min(2.4,.6+z/5);x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(q[0],q[1]);x.stroke()});
+ x.lineWidth=2;S.veh.forEach(v=>{if(v.line){const st=v.line.s;x.strokeStyle='rgba(255,207,51,.45)';x.setLineDash([6,5]);for(let i=0;i<st.length;i++){if(st.length===2&&i===1)break;strokePath(x,cv,legPath(M[v.m].cat,st[i],st[(i+1)%st.length]).pts)}x.setLineDash([])}});
+ const thr=z<2.5?8:z<4?3:z<7?.9:0,up=s=>s.toLocaleUpperCase(OPT.lang==='en'?'en':'tr');
+ const cl2=[];CITIES.forEach(c=>{if(c.land==='MARS')return;const p=proj(c.lon,c.lat,cv);if(!vis(p))return;const own=S.hubs[c.i],pop=popOf(c.i),r=Math.min(6.5,2.2+Math.sqrt(pop)*.75)*(z>6?1.15:1);
+  if(own){x.beginPath();x.arc(p[0],p[1],r+3.5,0,7);x.fillStyle='rgba(255,207,51,.25)';x.fill()}x.beginPath();x.arc(p[0],p[1],r,0,7);x.fillStyle=own?'#ffcf33':S.wh[c.i]?'#f59e0b':'#e39a16';x.fill();
+  const wx=wxAt(c.i);if(wx&&z>=2&&(own||c.i%3===0)){x.font='11px system-ui';x.fillText(WX[wx.k][1],p[0]-16,p[1]+4)}if(own||pop>=thr)cl2.push([c,p,r,own,pop])});
+ cl2.sort((a,b)=>(b[3]?1:0)-(a[3]?1:0)||b[4]-a[4]);const boxes=[];
+ cl2.forEach(([c,p,r,own,pop])=>{x.font='bold '+(own?11:10)+'px system-ui';const t=(own?'🏢 ':'')+up(tx(c.n))+' - '+up(tx(ctry(c.i)[0])),tw=x.measureText(t).width,bx=[p[0]+r+2,p[1]-11,tw+4,z>=3.5?24:13];
+  if(boxes.some(q=>bx[0]<q[0]+q[2]&&bx[0]+bx[2]>q[0]&&bx[1]<q[1]+q[3]&&bx[1]+bx[3]>q[1]))return;boxes.push(bx);
+  x.fillStyle=own?'#ffd66b':'#e3a85c';x.fillText(t,p[0]+r+3,p[1]-1);if(z>=3.5){x.font='9px system-ui';x.fillStyle='#9a8d78';x.fillText(flg(c.i)+' '+pop.toFixed(1)+' M'+(S.biz.some(b=>b.c===c.i)?' · 🏪':''),p[0]+r+3,p[1]+10)}});
  x.font='16px system-ui';x.textAlign='center';x.textBaseline='middle';
  S.veh.forEach(v=>{if(v.st!=='move')return;const L=v.leg,cat=M[v.m].cat,t=cl((S.t-L.s)/(L.e-L.s),0,1),P=legPath(cat,L.a,L.b);
-  x.strokeStyle=L.con?'rgba(244,191,69,.65)':L.line?'rgba(53,211,154,.65)':'rgba(74,168,255,.65)';x.lineWidth=2;strokePath(x,cv,P.pts);x.lineWidth=1;
-  const q=pathPos(P,t);[0,-360,360].forEach(o=>{const pp=proj(q[1]+o,q[0],cv);if(pp[0]<-20||pp[0]>w+20)return;x.fillStyle='rgba(10,30,40,.85)';x.beginPath();x.arc(pp[0],pp[1],11,0,7);x.fill();x.fillText(CATS[cat].ic,pp[0],pp[1]+1)})});
- x.textAlign='left';x.textBaseline='alphabetic'}
+  x.strokeStyle=L.con?'rgba(255,207,51,.85)':L.line?'rgba(255,207,51,.5)':'rgba(120,180,255,.6)';x.lineWidth=2.5;strokePath(x,cv,P.pts);x.lineWidth=1;
+  const q=pathPos(P,t);[0,-360,360].forEach(o=>{const pp=proj(q[1]+o,q[0],cv);if(pp[0]<-20||pp[0]>w+20)return;x.fillStyle='#ffcf33';x.beginPath();x.arc(pp[0],pp[1],11,0,7);x.fill();x.fillStyle='#14191c';x.beginPath();x.arc(pp[0],pp[1],9.5,0,7);x.fill();x.fillText(CATS[cat].ic,pp[0],pp[1]+1)})});
+ x.textAlign='left';x.textBaseline='alphabetic';
+ const mi=document.getElementById('mapinfo');if(mi){const f=S.t%1,hh=Math.floor(f*24),mm=Math.floor(f*1440)%60,code=CTRY[S.here||'TR'][2],t=`${CTRY[S.here||'TR'][1]} ${flm(kasaOf(code),code)} · ${DAYS[S.day%7].slice(0,3)} ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;if(mi.textContent!==t)mi.textContent=t}}
 function cityDlg(i){const c=C(i),own=S.hubs[i],vs=S.veh.filter(v=>v.city===i&&v.st!=='move'),cs=openCons().filter(k=>k.o===i),w=wxAt(i);
  openM((own?'🏢 ':'🏙️ ')+c.n,`<div class="row" style="gap:4px;flex-wrap:wrap"><span class="chip">${REG[c.reg][0]} · ${REG[c.reg][1]}</span><span class="chip">✈️ Havalimanı</span>${c.port?'<span class="chip">⚓ Liman</span>':''}${c.rail?'<span class="chip">🛤️ Demiryolu</span>':''}${w?`<span class="chip">${WX[w.k][1]} ${WX[w.k][0]}</span>`:''}</div>
  ${own?`<div class="row"><span class="tag y">Senin şuben</span>${S.wh[i]?'<span class="tag a">🏭 Depo</span>':''}<span class="btn sm s" onclick="closeM();go('trade',{ci:${i}})">Piyasa</span></div>`:`<div class="row"><span style="flex:1">Şube maliyeti <b class="gd">${fc(c.cost)}</b></span><span class="btn ${S.cash<c.cost?'dis':''}" onclick="closeM();buyHub(${i})">Şube aç</span></div>`}

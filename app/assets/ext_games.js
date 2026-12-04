@@ -152,7 +152,7 @@ function photo(id){const cv=document.getElementById(id);if(!cv)return;const url=
 function savePhoto(){try{if(window.Android&&Android.saveImage){const ok=Android.saveImage(window._ph.split(',')[1],'Lojistik_'+Date.now()+'.png');toast(ok?'📸 Galeriye kaydedildi':'Kaydedilemedi (Android 10+ gerekli)');return}}catch(e){}
  const a=document.createElement('a');a.href=window._ph;a.download='lojistik.png';a.click()}
 const _cvS=SCR.cityview;SCR.cityview=()=>_cvS().replace('<span class="btn sm s" onclick="go(\'map\')">','<span class="btn sm s" onclick="photo(\'cityc\')">📸</span><span class="btn sm s" onclick="go(\'map\')">');
-const _mapS5=SCR.map;SCR.map=()=>_mapS5()+`<div class="mapui" style="top:auto;bottom:86px"><button class="ib" onclick="photo('mapc')">📸</button></div>`;
+const _mapS5=SCR.map;SCR.map=()=>_mapS5()+`<div class="mapui" style="top:auto;bottom:144px;right:10px"><button class="ib" onclick="photo('mapc')">📸</button></div>`;
 
 // ====================== AMBİYANS SESLERİ ======================
 let NOISE=null,AMB=0;

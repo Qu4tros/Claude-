@@ -13,7 +13,7 @@ IDS={'label':0x01010001,'icon':0x01010002,'name':0x01010003,'exported':0x0101001
  'minSdkVersion':0x0101020c,'versionCode':0x0101021b,'versionName':0x0101021c,'targetSdkVersion':0x01010270,'hardwareAccelerated':0x010102d3}
 attrnames=list(IDS)
 strs=attrnames+['android',ANDROID,'manifest','package','com.lojistik.imparatorluk','1.0','uses-sdk','application','Lojistik İmparatorluğu','activity','.MainActivity',
- 'com.lojistik.imparatorluk.MainActivity','uses-permission','android.permission.POST_NOTIFICATIONS','android.permission.INTERNET','receiver','com.lojistik.imparatorluk.NotifReceiver','7.0','intent-filter','action','android.intent.action.MAIN','category','android.intent.category.LAUNCHER']
+ 'com.lojistik.imparatorluk.MainActivity','uses-permission','android.permission.POST_NOTIFICATIONS','android.permission.INTERNET','receiver','com.lojistik.imparatorluk.NotifReceiver','7.1','intent-filter','action','android.intent.action.MAIN','category','android.intent.category.LAUNCHER']
 si=lambda s:strs.index(s)
 NS=si(ANDROID)
 def A(name,typ,data,raw=None,ns=True):
@@ -26,7 +26,7 @@ def start(tag,attrs):
 def end(tag): return struct.pack('<HHIIiii',0x103,16,24,1,-1,-1,si(tag))
 x=b''
 x+=struct.pack('<HHIIiii',0x100,16,24,1,-1,si('android'),NS)
-x+=start('manifest',[A('versionCode',INT,8),A('versionName',STR,si('7.0'),'7.0'),A('package',STR,si('com.lojistik.imparatorluk'),'com.lojistik.imparatorluk',ns=False)])
+x+=start('manifest',[A('versionCode',INT,9),A('versionName',STR,si('7.1'),'7.1'),A('package',STR,si('com.lojistik.imparatorluk'),'com.lojistik.imparatorluk',ns=False)])
 x+=start('uses-sdk',[A('minSdkVersion',INT,24),A('targetSdkVersion',INT,34)])+end('uses-sdk')
 x+=start('uses-permission',[A('name',STR,si('android.permission.POST_NOTIFICATIONS'),'android.permission.POST_NOTIFICATIONS')])+end('uses-permission')
 x+=start('uses-permission',[A('name',STR,si('android.permission.INTERNET'),'android.permission.INTERNET')])+end('uses-permission')
@@ -70,5 +70,5 @@ with zipfile.ZipFile(out,'w') as z:
     add('res/mipmap/notif.png',open('notif.png','rb').read(),True)
     add('assets/index.html',open('../app/assets/index.html','rb').read())
     add('assets/i18n.js',open('../app/assets/i18n.js','rb').read())
-    for f in ['game.js','ext_data.js','ext_core.js','ext_ui.js','ext_biz.js','ext_more.js','ext_life.js','ext_games.js','ext_money.js','ext_world2.js','ext_gal.js','boot.js']: add('assets/'+f,open('../app/assets/'+f,'rb').read())
+    for f in ['game.js','ext_data.js','ext_core.js','ext_ui.js','ext_biz.js','ext_more.js','ext_life.js','ext_games.js','ext_money.js','ext_world2.js','ext_gal.js','ext_map.js','boot.js']: add('assets/'+f,open('../app/assets/'+f,'rb').read())
 print('ok')

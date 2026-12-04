@@ -306,7 +306,7 @@ const _home=SCR.home;SCR.home=()=>{const h=holiday(),emb=(S.emb||[]).filter(e=>e
 // ---------- HARİTA: gece/gündüz, hava, afet, Mars ----------
 const _drawMap=drawMap;
 drawMap=function(){_drawMap();const cv=document.getElementById('mapc');if(!cv)return;const x=cv.getContext('2d'),w=cv.clientWidth,h=cv.clientHeight,f=S.t%1,light=.5+.5*Math.cos(2*Math.PI*(f-.5));
- x.fillStyle=`rgba(0,6,25,${((1-light)*.42).toFixed(3)})`;x.fillRect(0,0,w,h);const now=performance.now()/1000;
+ x.fillStyle=`rgba(0,6,25,${((1-light)*.22).toFixed(3)})`;x.fillRect(0,0,w,h);const now=performance.now()/1000;
  for(const r in S.wx){const wv=S.wx[r];if(!(wv.u>S.day))continue;CITIES.forEach(c=>{if(c.reg!==r||c.i%2)return;const p=proj(c.lon,c.lat,cv);if(p[0]<0||p[0]>w||p[1]<0||p[1]>h)return;
   for(let k=0;k<5;k++){const ox=((k*37+now*(wv.k==='snow'?8:30))%30)-15,oy=((k*23+now*(wv.k==='snow'?10:45))%30)-15;x.fillStyle=wv.k==='snow'?'rgba(255,255,255,.8)':wv.k==='fog'?'rgba(200,210,220,.25)':'rgba(120,170,255,.7)';
    if(wv.k==='fog'){x.beginPath();x.arc(p[0]+ox,p[1]+oy,6,0,7);x.fill()}else x.fillRect(p[0]+ox,p[1]+oy,wv.k==='snow'?2:1,wv.k==='snow'?2:5)}})}
