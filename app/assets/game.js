@@ -404,7 +404,7 @@ function daily(){S.day++;
  let ti=0;for(const ci in S.term){const t=S.term[ci],cf=cl(C(+ci).cost/1.5e6,.4,2.5);['p','a'].forEach(k=>{if(t[k])ti+=TERM[k][3]*t[k]*cf*ECO[S.eco.i][1]})}if(ti){earn(ti);S.tot.term=(S.tot.term||0)+ti;S.rcat.term=(S.rcat.term||0)+ti}
  S.con.forEach(c=>{if(c.st==='open'&&c.exp<=S.day){if(c.tender||c.si>0){failCon(c,c.tender?'İhale seferi yapılmadı':'Aktarma tamamlanmadı')}else c.st='x'}});
  const eco=ECO[S.eco.i][1];let stolen=0;
- S.rv.forEach(r=>{if(r.acq)return;r.pp=r.p;r.nw*=1+rnd(-.012,.021)*eco;r.p=Math.max(.01,r.nw/1e6*rnd(.97,1.03));if(R()<.22*dif()[4]){const oc=openCons().filter(c=>!c.vip&&!c.tender&&c.si===0);if(oc.length){pick(oc).st='x';stolen++}}});
+ S.rv.forEach(r=>{if(r.acq)return;r.pp=r.p;r.nw*=1+rnd(-.012,.021)*eco;r.p=Math.max(.01,r.nw/1e6*rnd(.97,1.03));if(R()<.22*dif()[4]*(S.truce&&S.truce[S.rv.indexOf(r)]>S.day?0:1)){const oc=openCons().filter(c=>!c.vip&&!c.tender&&c.si===0);if(oc.length){pick(oc).st='x';stolen++}}});
  if(stolen>1&&R()<.3)log('🏁 Rakipler '+stolen+' teklifi kaptı. Hızlı ol!');
  S.con=S.con.filter(c=>c.st!=='x'&&c.st!=='fail'&&!(c.st==='done'&&c.dl<S.day-3));
  const offs=Object.values(S.off).reduce((a,b)=>a+b,0),want=4+Object.keys(S.hubs).length*2+level()+S.mgr.sales+(hasT('ai')?3:0)+offs+Math.round(adEff('con')*10);

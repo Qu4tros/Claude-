@@ -3,7 +3,13 @@ package com.lojistik.imparatorluk;
 import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.content.Context;
+import android.content.ContentValues;
 import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
+import android.provider.MediaStore;
+import android.util.Base64;
+import java.io.OutputStream;
 import android.webkit.JavascriptInterface;
 
 public class Bridge {
@@ -37,6 +43,23 @@ public class Bridge {
             ch.addFlags(0x10000000);
             ctx.startActivity(ch);
         } catch (Throwable e) { }
+    }
+
+    @JavascriptInterface
+    public boolean saveImage(String b64, String name) {
+        try {
+            if (Build.VERSION.SDK_INT < 29) return false;
+            byte[] data = Base64.decode(b64, 0);
+            ContentValues cv = new ContentValues();
+            cv.put("_display_name", name);
+            cv.put("mime_type", "image/png");
+            cv.put("relative_path", "Pictures/Lojistik");
+            Uri u = ctx.getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
+            OutputStream os = ctx.getContentResolver().openOutputStream(u);
+            os.write(data);
+            os.close();
+            return true;
+        } catch (Throwable e) { return false; }
     }
 
     @JavascriptInterface

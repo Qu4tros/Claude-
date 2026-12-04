@@ -86,7 +86,7 @@ function cstDaily(){const cs=S.cst;if(!cs.on)return;
    else if(t[4]==='prop')S.props.push({c:p.c,k:t[0]==='AVM'?2:1,val:p.cost*1.3,y:.08});
    else if(t[4]==='hotel')S.biz.push({id:S.seq++,k:'hotel',c:p.c,lvl:3,q:1,p:1,sat:65,h:[],d:S.day,inv:p.cost});
    else p.units=200}});
- cs.proj.forEach(p=>{if(p.units>0){const n=Math.min(p.units,Math.max(0,Math.round(rnd(0,3)*ECO[S.eco.i][1]*(holiday()?1.2:1))));if(n){p.units-=n;const g=n*p.cost/200*1.35*cpi();earn(settle(g,p.c,p.c).net);p.sold=(p.sold||0)+n}}});
+ cs.proj.forEach(p=>{if(p.units>0){const n=Math.min(p.units,Math.max(0,Math.round(rnd(0,3)*ECO[S.eco.i][1]*(holiday()?1.2:1)*(S.ecri&&S.ecri.k==='house'&&S.ecri.u>S.day?.3:1))));if(n){p.units-=n;const g=n*p.cost/200*1.35*cpi();earn(settle(g,p.c,p.c).net);p.sold=(p.sold||0)+n}}});
  if(myCountries().length&&R()<.05&&cs.ten.length<3){const cc=pick(myCountries()),cs2=CITIES.filter(c=>c.cc===cc&&c.land!=='MARS'),c=pick(cs2),k=pick(['stad','kopru','hast','yol']);
   cs.ten.push({id:S.seq++,k,c:c.i,cost:projCost(k,c.i),val:Math.round(projCost(k,c.i)*rnd(1.15,1.35)),close:S.day+ri(10,20),bid:0})}
  cs.ten=cs.ten.filter(t=>{if(S.day<t.close)return true;if(!t.bid)return false;const ch=cl(.35+S.rep/300+(S.pol.mp?.08:0)+(S.pol.min?.2:0)+(t.val-t.bid)/t.val*1.5,.05,.92);
